@@ -1,0 +1,47 @@
+# Project docs/specs generated during local AI work
+docs/
+
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+**/build/
+*.kotlin_module
+
+# Local machine config
+local.properties
+*.iml
+
+# Android Studio / IntelliJ
+.idea/
+
+# Xcode / Apple
+DerivedData/
+**/DerivedData/
+iosApp/build/
+iosApp/**/build/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcscmblueprint
+*.xcresult
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.mobileprovision
+*.provisionprofile
+Package.resolved
+.swiftpm/
+Carthage/Build/
+Pods/
+
+# macOS
+.DS_Store
