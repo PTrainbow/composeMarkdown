@@ -15,6 +15,12 @@ The project contains:
 - `androidApp`: Android launcher.
 - `iosApp`: iOS host app.
 
+## Screenshots
+
+| Android | iOS |
+| --- | --- |
+| <img src="doc/image/compose-markdown-android.png" width="260" alt="Compose Markdown Android screenshot" /> | <img src="doc/image/compose-markdown-ios.png" width="260" alt="Compose Markdown iOS screenshot" /> |
+
 ## Versions
 
 - Kotlin: `2.0.21`
