@@ -1,0 +1,134 @@
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/model/MarkdownImage.kt
+  s_85960a3f9d4ea8::t_be0777922f4007 9-13,28-34
+commonmark/build.gradle.kts
+  s_85960a3f9d4ea8::t_20a155f1ac1cae 17
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/block/ListBlock.kt
+  s_85960a3f9d4ea8::t_ecd389dd9d7ab3 137-140
+  s_85960a3f9d4ea8::t_59eeec959fa1f2 19,21,108,110-118,120-136,148-150
+  s_85960a3f9d4ea8::t_9107e32523d532 154
+  s_85960a3f9d4ea8::t_56bd411de69040 9,12,43-58,65,76-77,93,141-143
+  s_85960a3f9d4ea8::t_9f83b10bb6e786 60,62
+  s_85960a3f9d4ea8::t_5f1565d0ea2a92 24,42,59,61,63-64,75,91-92,95-102,104,106,144,153,187-210,212,214,216
+commonmark/src/commonTest/kotlin/com/ptrain/markdown/commonmark/CommonMarkParserTest.kt
+  s_85960a3f9d4ea8::t_b05e951e13c666 8,57-86
+  s_85960a3f9d4ea8::t_9de7a8046f1bc3 9-12,87-93,95-114
+  s_85960a3f9d4ea8::t_05f7b5d503ee9b 13-15,115-142
+  s_85960a3f9d4ea8::t_c5e0a6250d2210 94
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownCustomBlockRenderer.kt
+  s_85960a3f9d4ea8::t_d4cec9c39a7722 1-27
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/block/ImageBlock.kt
+  s_85960a3f9d4ea8::t_45621d5a5d50bc 10-11,56-57,59-61,66-75,78-96,99-103,108
+  s_85960a3f9d4ea8::t_464e881586b271 58
+  s_85960a3f9d4ea8::t_da9ee51267a85c 35,46
+  s_85960a3f9d4ea8::t_c3f0e815a9b477 12,62-65
+  s_85960a3f9d4ea8::t_be0777922f4007 22-24,45,47-53
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/MarkdownStyleEditorPanel.kt
+  s_85960a3f9d4ea8::t_634f93a2a3c009 16,43,108-111
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownStyles.kt
+  s_85960a3f9d4ea8::t_dccaca0f617b9f 206,231
+  s_85960a3f9d4ea8::t_1ad0d7145f9cea 300-354
+  s_85960a3f9d4ea8::t_91d0f5defea45a 33,40-43
+  s_85960a3f9d4ea8::t_c22bcb355bfdd4 121-122,139-148,159-168,205,230,256-257,260-263
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/MarkdownSpacing.kt
+  s_85960a3f9d4ea8::t_9107e32523d532 16
+  s_85960a3f9d4ea8::t_dccaca0f617b9f 40-41
+  s_85960a3f9d4ea8::t_0f437e1a5a01ff 5-6,20-39,42-44
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/block/BlockQuoteBlock.kt
+  s_85960a3f9d4ea8::t_bd7d3cbdf4df21 10-11,22,26-54,56-63,65-73
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/MarkdownAnimation.kt
+  s_85960a3f9d4ea8::t_2967cbd98c4d3c 10-11,28-30,33-39,88-108,114-115,122,126,131-142
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/CommonMarkParser.kt
+  s_85960a3f9d4ea8::t_da9ee51267a85c 24-36,45-50
+  s_85960a3f9d4ea8::t_20a155f1ac1cae 18-23,37-44,51
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownText.kt
+  s_85960a3f9d4ea8::t_708aafc5b0d430 234
+  s_85960a3f9d4ea8::t_2967cbd98c4d3c 26,128-130,256
+  s_85960a3f9d4ea8::t_1ad0d7145f9cea 13,35
+  s_85960a3f9d4ea8::t_a2d88a2521eb38 44,59,77,92,110,131-134,141
+  s_85960a3f9d4ea8::t_4489304daf7dbd 46-58,60-76,78-91,93-109,113-119,121
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/inline/InlineTextRenderer.kt
+  s_85960a3f9d4ea8::t_a6a1b3138252a3 7,10,28-29,37,353-370,374,378-387
+  s_85960a3f9d4ea8::t_aeba11b306577d 6,31
+  s_85960a3f9d4ea8::t_062e6ec1fac873 19,411,446-450
+  s_85960a3f9d4ea8::t_c7295d4f806b6d 24-26,131,220-266,279-290
+  s_85960a3f9d4ea8::t_ecd389dd9d7ab3 274-276,278
+  s_85960a3f9d4ea8::t_57292414955a5f 267-273,277
+  s_85960a3f9d4ea8::t_c3f0e815a9b477 20,319-321,323-324,326
+  s_85960a3f9d4ea8::t_92f686d393aba3 9,11,161,211,296-306
+  s_85960a3f9d4ea8::t_45621d5a5d50bc 212-217,315,317-318,322,325,327-329
+  s_85960a3f9d4ea8::t_abec6e76cab850 8
+  s_85960a3f9d4ea8::t_be0777922f4007 49-53,90,101,112,126-127,156-160,162-165,206-210,218-219
+  s_85960a3f9d4ea8::t_d682bcd9b61f00 54,424-428,489,546-583
+  s_85960a3f9d4ea8::t_464e881586b271 330-333,345-352,371-373,375-377
+  s_85960a3f9d4ea8::t_a3226359168ce2 22
+  s_85960a3f9d4ea8::t_2967cbd98c4d3c 21,61-62,70,75-76,130,132-136
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/DemoCustomRenderers.kt
+  s_85960a3f9d4ea8::t_59eeec959fa1f2 108-112,132-142
+  s_85960a3f9d4ea8::t_062e6ec1fac873 95-100
+  s_85960a3f9d4ea8::t_238737878d981c 47-55,57-59,61-63,72-74,90-92,113-115
+  s_85960a3f9d4ea8::t_0dfbe4c05a2e28 18-23,25,27-28,32-34,36-40,69,71,75-84,86-89,93-94,101-107,116-127
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/MarkdownBlockPlan.kt
+  s_85960a3f9d4ea8::t_708aafc5b0d430 5,120
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/DemoPages.kt
+  s_85960a3f9d4ea8::t_b001ed6588915e 214
+  s_85960a3f9d4ea8::t_3c045bbea2d36f 7,11,15-16,48,60-69,71-72,75-76,78-79,81,83,85-87,90-94,97,101-102,104-106,108-111,113-119,121-122,124-138,140-153,156-164,166-167,170-171,173-213,215-220,222-223,225-228,230-232,235-236,239-240,242-248,250-282,284-286,289-294,297-298,301-302,304-306,308,310,312-320,322-326,329-330,333-334,336-351,353-360,362-364,367,370-384,387,390-391,393,395-407,409-431
+  s_85960a3f9d4ea8::t_202ae2b93fd5e7 70,73-74
+  s_85960a3f9d4ea8::t_8185adc7d5c1b6 23
+  s_85960a3f9d4ea8::t_f7e92ef568deb8 53,55-56
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/MarkdownDemoApp.kt
+  s_85960a3f9d4ea8::t_ea638d9bb7b95a 121
+  s_85960a3f9d4ea8::t_634f93a2a3c009 77,164,195
+  s_85960a3f9d4ea8::t_238737878d981c 43
+  s_85960a3f9d4ea8::t_0dfbe4c05a2e28 42,44
+  s_85960a3f9d4ea8::t_8185adc7d5c1b6 4,32
+  s_85960a3f9d4ea8::t_8bb3b6169a8de8 117
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownRendererRegistry.kt
+  s_85960a3f9d4ea8::t_d4cec9c39a7722 5-6,9-10,14-15,21-29,31-35
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/DemoTheme.kt
+  s_85960a3f9d4ea8::t_8185adc7d5c1b6 4,16-24
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/MarkdownDocumentRenderer.kt
+  s_85960a3f9d4ea8::t_9107e32523d532 103,105-107,140,142-143,211
+  s_85960a3f9d4ea8::t_2967cbd98c4d3c 47,130-133
+  s_85960a3f9d4ea8::t_1f4b3ba577f1c7 8,104,141
+  s_85960a3f9d4ea8::t_c0ba9a72584922 55,64,78,93,120,210
+  s_85960a3f9d4ea8::t_0f437e1a5a01ff 108-111
+  s_85960a3f9d4ea8::t_708aafc5b0d430 13-15,37,154-157,166,198-209,212-229
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownViewProxy.kt
+  s_85960a3f9d4ea8::t_d4cec9c39a7722 1-43
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/block/ParagraphBlock.kt
+  s_85960a3f9d4ea8::t_be0777922f4007 28-35
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/render/block/TableBlock.kt
+  s_85960a3f9d4ea8::t_da9ee51267a85c 183
+  s_85960a3f9d4ea8::t_be0777922f4007 34,162,165,196-197
+  s_85960a3f9d4ea8::t_c0ba9a72584922 180
+composeApp/src/commonMain/kotlin/com/ptrain/markdown/demo/SampleMarkdown.kt
+  s_85960a3f9d4ea8::t_7dc38b200d500a 33,35
+  s_85960a3f9d4ea8::t_051034e4ab023d 31,69
+  s_85960a3f9d4ea8::t_b001ed6588915e 20-22
+  s_85960a3f9d4ea8::t_56bd411de69040 43
+README.md
+  s_85960a3f9d4ea8::t_fcb35e1303ed50 183,187
+  s_85960a3f9d4ea8::t_6e073b6da4a97d 175,179,182,184
+  s_85960a3f9d4ea8::t_a4051e1e17326d 29,257,259-263,265,272,284,286-287,289-290,297-319,332-333
+  s_85960a3f9d4ea8::t_4ad150c9e1f613 113
+  s_85960a3f9d4ea8::t_6e5a5dc990cfd4 119-124,128,160-173
+  s_85960a3f9d4ea8::t_1e3992ee3a936c 176-178,180-181,185-186,188
+commonmark/src/commonMain/kotlin/com/ptrain/markdown/commonmark/MarkdownCustomBlock.kt
+  s_85960a3f9d4ea8::t_20a155f1ac1cae 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.39-trip",
+  "base_commit_sha": "971e0034e63d244447844e62131c0c5f24f3f12b",
+  "prompts": {},
+  "sessions": {
+    "s_85960a3f9d4ea8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fd088-73f8-7503-a101-d1324400dcae",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "PTrainbow <zheyuzhao@outlook.com>"
+    }
+  }
+}
