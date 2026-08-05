@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.ptrain.markdown.commonmark.render.MarkdownAnimationSpec
 import com.ptrain.markdown.commonmark.render.MarkdownAnimationRuntime
 import com.ptrain.markdown.commonmark.render.MarkdownAnimationController
@@ -22,6 +23,7 @@ import com.ptrain.markdown.commonmark.render.IncrementalRenderPlanner
 import com.ptrain.markdown.commonmark.render.animationStartIndexForBlock
 import com.ptrain.markdown.commonmark.render.markdownAnimationEntries
 import com.ptrain.markdown.commonmark.render.markdownBlockPlans
+import com.ptrain.markdown.commonmark.render.markdownAnimationDurations
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -30,7 +32,7 @@ import kotlinx.coroutines.withContext
 fun MarkdownText(
     markdown: String,
     modifier: Modifier = Modifier,
-    styles: MarkdownStyles = MarkdownStyles(),
+    styles: MarkdownStyles = defaultMarkdownStyles(isSystemInDarkTheme()),
     renderers: MarkdownRendererRegistry = MarkdownRendererRegistry.Empty,
     renderMode: MarkdownRenderMode = MarkdownRenderMode.Direct,
     animationSpec: MarkdownAnimationSpec = MarkdownAnimationSpec(),
@@ -39,29 +41,104 @@ fun MarkdownText(
     eventCallback: MarkdownEventCallback = MarkdownEventCallback.Empty,
     onBlockRendered: (Int) -> Unit = {},
     onRenderComplete: () -> Unit = {},
+    playbackKey: Any? = null,
+) {
+    MarkdownTextContent(
+        markdown = markdown,
+        preparedDocument = null,
+        modifier = modifier,
+        styles = styles,
+        renderers = renderers,
+        renderMode = renderMode,
+        animationSpec = animationSpec,
+        exposureConfig = exposureConfig,
+        exposureViewportState = exposureViewportState,
+        eventCallback = eventCallback,
+        onBlockRendered = onBlockRendered,
+        onRenderComplete = onRenderComplete,
+        playbackKey = playbackKey,
+    )
+}
+
+/** Render a pre-parsed block snapshot and skip parsing on the UI path. */
+@Composable
+fun MarkdownBlocks(
+    blocks: CommonMarkDocument,
+    modifier: Modifier = Modifier,
+    styles: MarkdownStyles = defaultMarkdownStyles(isSystemInDarkTheme()),
+    renderers: MarkdownRendererRegistry = MarkdownRendererRegistry.Empty,
+    renderMode: MarkdownRenderMode = MarkdownRenderMode.Direct,
+    animationSpec: MarkdownAnimationSpec = MarkdownAnimationSpec(),
+    exposureConfig: MarkdownExposureConfig = MarkdownExposureConfig(),
+    exposureViewportState: MarkdownExposureViewportState? = null,
+    eventCallback: MarkdownEventCallback = MarkdownEventCallback.Empty,
+    onBlockRendered: (Int) -> Unit = {},
+    onRenderComplete: () -> Unit = {},
+    playbackKey: Any? = null,
+) {
+    MarkdownTextContent(
+        markdown = blocks.source,
+        preparedDocument = blocks,
+        modifier = modifier,
+        styles = styles,
+        renderers = renderers,
+        renderMode = renderMode,
+        animationSpec = animationSpec,
+        exposureConfig = exposureConfig,
+        exposureViewportState = exposureViewportState,
+        eventCallback = eventCallback,
+        onBlockRendered = onBlockRendered,
+        onRenderComplete = onRenderComplete,
+        playbackKey = playbackKey,
+    )
+}
+
+@Composable
+private fun MarkdownTextContent(
+    markdown: String,
+    preparedDocument: CommonMarkDocument?,
+    modifier: Modifier,
+    styles: MarkdownStyles,
+    renderers: MarkdownRendererRegistry,
+    renderMode: MarkdownRenderMode,
+    animationSpec: MarkdownAnimationSpec,
+    exposureConfig: MarkdownExposureConfig,
+    exposureViewportState: MarkdownExposureViewportState?,
+    eventCallback: MarkdownEventCallback,
+    onBlockRendered: (Int) -> Unit,
+    onRenderComplete: () -> Unit,
+    playbackKey: Any?,
 ) {
     val parser = remember { CommonMarkParser() }
-    val document by produceState(initialValue = parser.parse(""), markdown, parser) {
-        value = withContext(Dispatchers.Default) {
-            parser.parse(markdown)
+    val document = if (preparedDocument != null) {
+        preparedDocument
+    } else {
+        val parsed by produceState(initialValue = parser.parse(""), markdown, parser) {
+            value = withContext(Dispatchers.Default) {
+                parser.parse(markdown)
+            }
         }
+        parsed
     }
     val blockPlans = remember(document) { markdownBlockPlans(document.root.children) }
     val animationEntries = remember(document) {
         markdownAnimationEntries(document.root.children)
     }
     val animationKeys = remember(animationEntries) { animationEntries.map { it.key } }
-    var previousMarkdown by remember { mutableStateOf<String?>(null) }
-    var previousBlockPlans by remember { mutableStateOf(blockPlans) }
-    var revealedAnimationCount by remember { mutableIntStateOf(if (renderMode == MarkdownRenderMode.Direct) animationKeys.size else 0) }
-    var animatingAnimationIndex by remember { mutableIntStateOf(-1) }
+    val animationDurations = remember(animationEntries, animationSpec) {
+        markdownAnimationDurations(animationEntries, animationSpec)
+    }
+    var previousMarkdown by remember(playbackKey) { mutableStateOf<String?>(null) }
+    var previousBlockPlans by remember(playbackKey) { mutableStateOf(blockPlans) }
+    var revealedAnimationCount by remember(playbackKey) { mutableIntStateOf(if (renderMode == MarkdownRenderMode.Direct) animationKeys.size else 0) }
+    var animatingAnimationIndex by remember(playbackKey) { mutableIntStateOf(-1) }
     val internalExposureViewportState = rememberMarkdownExposureViewportState()
     val activeExposureViewportState = exposureViewportState ?: internalExposureViewportState
     val exposureState = remember(eventCallback, activeExposureViewportState) {
         MarkdownExposureState(eventCallback, activeExposureViewportState)
     }
 
-    LaunchedEffect(markdown, renderMode, blockPlans) {
+    LaunchedEffect(markdown, renderMode, blockPlans, playbackKey) {
         when (renderMode) {
             MarkdownRenderMode.Direct -> {
                 revealedAnimationCount = animationKeys.size
@@ -154,7 +231,7 @@ fun MarkdownText(
             source = document.source,
             styles = styles,
             parser = parser,
-            astBlockRenderers = renderers.blockRenderers(),
+            renderers = renderers,
             eventCallback = eventCallback,
         )
         MarkdownDocumentRenderer(
@@ -176,6 +253,7 @@ fun MarkdownText(
                         animatingIndex = animatingAnimationIndex,
                     ),
                     spec = animationSpec,
+                    durations = animationDurations,
                     onBlockComplete = { completedKey ->
                         val completedIndex = animationKeys.indexOf(completedKey)
                         if (completedIndex == animatingAnimationIndex) {

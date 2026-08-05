@@ -1,6 +1,7 @@
 package com.ptrain.markdown.demo
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +29,7 @@ import com.ptrain.markdown.commonmark.render.MarkdownRenderMode
 
 @Composable
 fun MarkdownDemoApp() {
-    MaterialTheme(colorScheme = DemoColors) {
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DemoDarkColors else DemoColors) {
         var selectedPageIndex by rememberSaveable { mutableStateOf(-1) }
         var markdown by rememberSaveable { mutableStateOf(demoPages.first().markdown) }
         var previewMarkdown by rememberSaveable { mutableStateOf("") }
@@ -38,8 +39,9 @@ fun MarkdownDemoApp() {
         var autoFollowPreview by rememberSaveable { mutableStateOf(true) }
         val renderers = remember {
             markdownRenderers {
-                block(CustomCardAstRenderer)
-                block(CustomButtonAstRenderer)
+                customBlock("tips", TipsBlockRenderer)
+                customBlock("button", DemoButtonBlockRenderer)
+                viewProxy(DemoViewProxyResolver)
             }
         }
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -72,6 +74,7 @@ fun MarkdownDemoApp() {
                         previewMarkdown = ""
                     },
                     onStylesChange = { editableStyles = it },
+                    onRefreshStyles = { renderedStyles = editableStyles },
                     onMarkdownChange = { markdown = it },
                     onDirectRender = {
                         autoFollowPreview = true
@@ -111,11 +114,11 @@ private fun DemoHomePage(
             .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
         Text(
-            text = "Compose Markdown",
+            text = "Compose Markdown Style Demo",
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
-            text = "Component style verification",
+            text = "基础 Sample + CTMarkdown 对齐的组件样例",
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
@@ -158,6 +161,7 @@ private fun DemoRenderPage(
     autoFollowPreview: Boolean,
     onBack: () -> Unit,
     onStylesChange: (MarkdownStyles) -> Unit,
+    onRefreshStyles: () -> Unit,
     onMarkdownChange: (String) -> Unit,
     onDirectRender: () -> Unit,
     onAnimatedRender: () -> Unit,
@@ -188,6 +192,7 @@ private fun DemoRenderPage(
             notes = page.styleNotes,
             styles = editableStyles,
             onStylesChange = onStylesChange,
+            onRefreshStyles = onRefreshStyles,
             modifier = Modifier.padding(bottom = 10.dp),
         )
         MarkdownPreviewPanel(

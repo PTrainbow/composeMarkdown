@@ -3,21 +3,24 @@ package com.ptrain.markdown.demo
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ptrain.markdown.commonmark.BlockQuoteStyle
 import com.ptrain.markdown.commonmark.BulletStyle
-import com.ptrain.markdown.commonmark.CodeStyle
+import com.ptrain.markdown.commonmark.FailureImageScaleType
 import com.ptrain.markdown.commonmark.HorizonRuleStyle
 import com.ptrain.markdown.commonmark.ImageStyle
 import com.ptrain.markdown.commonmark.LinkStyle
+import com.ptrain.markdown.commonmark.MagnifierStyle
 import com.ptrain.markdown.commonmark.MarkdownStyles
 import com.ptrain.markdown.commonmark.OrderStyle
 import com.ptrain.markdown.commonmark.ParagraphStyle
+import com.ptrain.markdown.commonmark.RegexRuleGroup
+import com.ptrain.markdown.commonmark.RegexTextStyle
 import com.ptrain.markdown.commonmark.Shape
 import com.ptrain.markdown.commonmark.ShapeType
 import com.ptrain.markdown.commonmark.TableCellStyle
 import com.ptrain.markdown.commonmark.TableStyle
 import com.ptrain.markdown.commonmark.TitleStyle
 import com.ptrain.markdown.commonmark.UnderlineStyle
+import com.ptrain.markdown.commonmark.defaultMarkdownStyles
 
 internal data class DemoPage(
     val title: String,
@@ -42,349 +45,389 @@ internal enum class DemoStyleEditor {
     CodeBlock,
 }
 
-private val sampleStyles = MarkdownStyles(
-    paragraph = ParagraphStyle(
-        fontSize = 15.sp,
-        fontColor = Color(0xFF333333),
-        lineHeight = 24.sp,
-        paragraphSpacing = 10.dp,
-    ),
-    link = LinkStyle(
-        fontColor = Color(0xFF146B65),
-        underline = false,
-    ),
-    code = CodeStyle(
-        inlineBackgroundRadius = 6.dp,
-        codeBackgroundRadius = 12.dp,
-    ),
-    image = ImageStyle(
-        cornerRadius = 10.dp,
-        borderWidth = 1.dp,
-        borderColor = Color(0xFFE0E0E0),
-        longImageHeight = 180.dp,
-    ),
-    underline = UnderlineStyle(
-        color = Color(0x661677FF),
-        height = 5.dp,
-    ),
-)
+private val ctBaseStyles = MarkdownStyles()
 
 internal val demoPages = listOf(
     DemoPage(
         title = "Markdown Sample",
-        description = "完整样例，验证直接渲染、动画渲染、append 渲染和自定义节点混排。",
+        description = "最基础的完整 Markdown 样例，覆盖标题、正文、inline、列表、引用、图片、表格、代码和自定义 block。",
         markdown = sampleMarkdown,
-        styles = sampleStyles,
-        styleNotes = listOf(
-            "使用接近默认的 MarkdownStyles，覆盖多 block 混排。",
-            "包含 table、image、blockquote、list、code 和 custom view。",
-        ),
+        styles = ctBaseStyles,
+        styleNotes = listOf("基础能力总览", "支持直接展示、从头动画和 append printing"),
         showPlaybackControls = true,
     ),
     DemoPage(
-        title = "Paragraph",
-        description = "验证段落字号、颜色、行高和段落间距。",
-        markdown = """
-            Paragraph one uses a visibly customized color, line height, and spacing.
-
-            Paragraph two should not stick to the previous paragraph.
-
-            Paragraph three verifies the same paragraph style after multiple blocks.
-        """.trimIndent(),
-        styles = sampleStyles.copy(
-            paragraph = sampleStyles.paragraph.copy(
-                fontSize = 18.sp,
-                fontColor = Color(0xFF263238),
-                lineHeight = 30.sp,
-                paragraphSpacing = 18.dp,
-            ),
-        ),
-        styleNotes = listOf(
-            "paragraph.fontSize = 18.sp",
-            "paragraph.fontColor = #263238",
-            "paragraph.lineHeight = 30.sp",
-            "paragraph.paragraphSpacing = 18.dp",
-        ),
-        styleEditor = DemoStyleEditor.Paragraph,
-    ),
-    DemoPage(
-        title = "Headings",
-        description = "验证 H1-H6 的 titleStyles、字号缩放、颜色和 spacing。",
-        markdown = """
-            # Heading level 1
-            Paragraph below H1.
-
-            ## Heading level 2
-            Paragraph below H2.
-
-            ### Heading level 3
-            #### Heading level 4
-            ##### Heading level 5
-            ###### Heading level 6
-        """.trimIndent(),
-        styles = sampleStyles.copy(
+        title = "TitleStyle (标题样式)",
+        description = "控制 Markdown 标题（h1-h6）的字体比例、颜色、间距等视觉表现。",
+        markdown = "# 主标题 H1\n## 二级标题 H2\n### 三级标题 H3\n#### 四级标题 H4",
+        styles = ctBaseStyles.copy(
             titleStyles = listOf(
-                TitleStyle(fontSize = 30.sp, fontColor = Color(0xFF0B57D0), paragraphSpacing = 18.dp),
-                TitleStyle(fontSize = 25.sp, fontColor = Color(0xFF146B65), paragraphSpacing = 16.dp),
-                TitleStyle(fontSize = 22.sp, fontColor = Color(0xFF8E24AA), paragraphSpacing = 14.dp),
-                TitleStyle(fontSize = 19.sp, fontColor = Color(0xFF5D4037), paragraphSpacing = 12.dp),
-                TitleStyle(fontSize = 17.sp, fontColor = Color(0xFF455A64), paragraphSpacing = 10.dp),
-                TitleStyle(fontSize = 15.sp, fontColor = Color(0xFF616161), paragraphSpacing = 8.dp),
+                TitleStyle(fontScale = 1.55f),
+                TitleStyle(fontScale = 1.35f),
+                TitleStyle(fontScale = 1.20f),
+                TitleStyle(), TitleStyle(), TitleStyle(),
             ),
         ),
-        styleNotes = listOf(
-            "titleStyles[0..5].fontSize 分别配置。",
-            "titleStyles[0..5].fontColor 分别配置。",
-            "titleStyles[*].paragraphSpacing 用于验证标题后间距。",
-        ),
+        styleNotes = listOf("h1_scale = 1.55", "h2_scale = 1.35", "h3_scale = 1.20"),
         styleEditor = DemoStyleEditor.Headings,
     ),
     DemoPage(
-        title = "Horizontal Rule",
-        description = "验证分割线高度、颜色、前后 spacing。",
+        title = "ParagraphStyle (段落样式)",
+        description = "控制正文段落的字号、颜色、行高、段间距和反馈色；同时验证段内 inline image 的 compact 策略。",
         markdown = """
-            Text before the horizontal rule.
+            # Paragraph Color Head
+            这是第一段正文，用来观察字号、行高和段间距。
 
-            ---
+            段内图片：文字前 ![doc-icon](https://img.icons8.com/fluency/18/document.png) 文字后。
 
-            Text after the horizontal rule.
+            这是第二段正文，点击或长按可以观察段落反馈。
         """.trimIndent(),
-        styles = sampleStyles.copy(
-            horizonRule = HorizonRuleStyle(
-                height = 3.dp,
-                color = Color(0xFFB24E35),
-                paragraphSpacing = 20.dp,
-                paragraphSpacingBefore = 12.dp,
+        styles = ctBaseStyles.copy(
+            paragraph = ParagraphStyle(
+                fontSize = 16.sp,
+                lineHeight = 30.sp,
+                paragraphSpacing = 18.dp,
+                fontColor = Color(0xFF1F2937),
+                pressedHighlightColor = Color(0x143264FF),
+                selectionHighlightColor = Color(0x663264FF),
+                selectionHandleColor = Color(0xFF3264FF),
+                magnifierStyle = MagnifierStyle(borderColor = Color(0xFF3264FF), borderWidth = 4.dp),
             ),
         ),
-        styleNotes = listOf(
-            "horizonRule.height = 3.dp",
-            "horizonRule.color = #B24E35",
-            "horizonRule.paragraphSpacingBefore/paragraphSpacing 验证前后空隙。",
-        ),
-        styleEditor = DemoStyleEditor.HorizontalRule,
+        styleNotes = listOf("font_size = 16sp", "line_height = 30sp", "paragraph_spacing = 18dp"),
+        styleEditor = DemoStyleEditor.Paragraph,
     ),
     DemoPage(
-        title = "Inline Text",
-        description = "验证 bold、italic、strike、link、inline code 和 inline image。",
+        title = "TableStyle (表格样式)",
+        description = "与 CTMarkdown 相同的列宽、字面 \\n、对齐、富文本和 cell 内代理组件用例。",
         markdown = """
-            Inline styles: **bold**, *italic*, ***bold italic***, ~~strike~~, `inline code`, [styled link](https://www.example.com), and inline image ![doc](https://img.icons8.com/fluency/18/document.png).
+            # Table Font Color Head
+            ## Width Rule 1: Natural Width Stretches With Cap
+            短内容表格会把低于 `stretchColumnWidth` 的列补到 `150dp`，不会强制铺满整行；剩余空间保留在右侧。
 
-            `inline code radius and padding` should have a rounded background.
-        """.trimIndent(),
-        styles = sampleStyles.copy(
-            link = LinkStyle(
-                fontColor = Color(0xFF0B57D0),
-                underline = true,
-                bold = true,
-            ),
-            code = sampleStyles.code.copy(
-                inlineFontColor = Color(0xFF8E24AA),
-                inlineBackgroundColor = Color(0xFFE8DEF8),
-                inlineBackgroundRadius = 8.dp,
-                inlinePaddingHorizontal = 6.dp,
-                inlinePaddingVertical = 2.dp,
-            ),
-        ),
-        styleNotes = listOf(
-            "link.fontColor/underline/bold 验证链接样式。",
-            "code.inlineBackgroundRadius = 8.dp 验证 inline code 圆角。",
-            "inline image 走 image.inlineImageKey 相关路径。",
-        ),
-        styleEditor = DemoStyleEditor.Inline,
-    ),
-    DemoPage(
-        title = "Images",
-        description = "验证 block image 的圆角、边框、背景、等比缩放。",
-        markdown = """
-            ![wide image](https://gw.alipayobjects.com/zos/bmw-prod/4c49eb9a-88c1-4bd2-afa3-d3054331e983/kvgaht9k_w849_h375.png)
+            | A |
+            | :--- |
+            | 60 |
+            | short |
 
-            ![second image](https://gw.alipayobjects.com/zos/bmw-prod/79ea98f0-303b-4816-ba27-5638a04ca353/kvgahl7g_w849_h375.png)
+            ## Table 5: `\n` Is Literal In Cell
+            表格内不做任何换行转义；cell 里写 `\n` 就是字面两个字符：反斜杠 + 字母 n。
+
+            | case | value |
+            | :--- | :--- |
+            | literal slash-n | before\nafter |
+            | normal text | hello world |
+
+            ## Table 8: Custom Content In Cell
+            Compose 版不使用 HTML；cell 内的自定义 inline 内容由 ViewProxy 替换。
+
+            | case | cell |
+            | :--- | :--- |
+            | 按钮 | [打开详情](action://detail) |
+
+            ## Table 6: Alignment Demo
+            | 左对齐1 | 居中1 | 右对齐1 | 左对齐2 | 居中2 | 右对齐2 |
+            | :--- | :---: | ---: | :--- | :---: | ---: |
+            | Shanghai | Center Text | 12345 | Alpha | Mid-A | 98765 |
+            | Beijing | 中间内容 | 678sssssss90 | Beta | Mid-B | 543ssssss21 |
+
+            ## Table 7: Rich Content Demo
+            | 类型 | 富文本 | 链接 | 图片 |
+            | :--- | :--- | :--- | :---: |
+            | 强调 | **Bold** + *Italic* + ~~Del~~ + regexh1 test | [官网](https://www.example.com) | ![inlineImage](https://picsum.photos/20/20) |
+            | 混排 | `code` + **strong** | [文档](https://developer.android.com) | ![pic](https://picsum.photos/120/80) |
         """.trimIndent(),
-        styles = sampleStyles.copy(
-            image = ImageStyle(
-                cornerRadius = 18.dp,
-                borderWidth = 2.dp,
-                borderColor = Color(0xFF146B65),
-                backgroundColor = Color(0xFFE9EEEC),
-                placeholderColor = Color(0xFFF5F6F8),
-                longImageHeight = 170.dp,
-            ),
-        ),
-        styleNotes = listOf(
-            "image.cornerRadius = 18.dp",
-            "image.borderWidth = 2.dp / borderColor = #146B65",
-            "image.longImageHeight = 170.dp",
-        ),
-        styleEditor = DemoStyleEditor.Images,
-    ),
-    DemoPage(
-        title = "Tables",
-        description = "验证 table header/body、边框、圆角、cell inline code、cell image 和 custom view。",
-        markdown = """
-            | Header A | Header B | Header C |
-            |---|---|---|
-            | normal cell | `inline code` | **bold** |
-            | inline image ![doc](https://img.icons8.com/fluency/18/document.png) | <custom-button action="table">Table Button</custom-button> | long content long content long content |
-            | block image | ![table image](https://gw.alipayobjects.com/zos/bmw-prod/4c49eb9a-88c1-4bd2-afa3-d3054331e983/kvgaht9k_w849_h375.png) | end |
-        """.trimIndent(),
-        styles = sampleStyles.copy(
+        styles = ctBaseStyles.copy(
             table = TableStyle(
-                header = TableCellStyle(
-                    backgroundColor = Color(0xFFE0F2F1),
-                    fontSize = 14.sp,
-                    fontColor = Color(0xFF004D40),
-                ),
-                body = TableCellStyle(
-                    backgroundColor = Color.White,
-                    fontSize = 13.sp,
-                    fontColor = Color(0xFF263238),
-                ),
-                borderColor = Color(0xFF146B65),
+                header = TableCellStyle(Color(0xFFE8F3FF), 13.sp, Color(0xFF0F172A)),
+                body = TableCellStyle(Color.White, 13.sp, Color(0xFF1E293B)),
+                borderColor = Color(0xFF93C5FD),
                 borderWidth = 1.dp,
-                tableBlockRadius = 10.dp,
-                cellTopBottomPadding = 10.dp,
+                minColumnWidth = 96.dp,
+                stretchColumnWidth = 150.dp,
                 cellLeftRightPadding = 12.dp,
-                minRowHeight = 44.dp,
-            ),
-            image = sampleStyles.image.copy(
-                cornerRadius = 12.dp,
-                borderWidth = 1.dp,
-                borderColor = Color(0xFFB24E35),
-                longImageHeight = 120.dp,
+                cellTopBottomPadding = 6.dp,
+                showScrollbar = true,
+                scrollbarColor = Color(0xFF3B82F6),
+                showTitle = false,
+                stickyHeader = true,
             ),
         ),
-        styleNotes = listOf(
-            "table.header/body 分别配置背景色、字号、文字颜色。",
-            "table.borderColor/borderWidth/tableBlockRadius 验证表格线和外层圆角。",
-            "cell 内 image 复用 ImageBlock 的 image style。",
-        ),
+        styleNotes = listOf("minColumnWidth = 96dp", "stretchColumnWidth = 150dp", "cell padding = 12dp × 6dp"),
         styleEditor = DemoStyleEditor.Tables,
     ),
     DemoPage(
-        title = "Lists",
-        description = "验证无序列表、有序列表、任务列表、嵌套表格和嵌套 custom view。",
+        title = "LinkStyle (链接样式)",
+        description = "控制链接文本颜色、是否下划线、是否加粗和文本间距。",
+        markdown = "# Link Font Color Head\n查看 [官网首页](https://www.example.com) 获取更多信息。",
+        styles = ctBaseStyles.copy(
+            link = LinkStyle(fontColor = Color(0xFF0EA5E9), underline = true, bold = true, space = 6.dp),
+        ),
+        styleNotes = listOf("color = #0EA5E9", "underline = true", "bold = true", "space = 6dp"),
+        styleEditor = DemoStyleEditor.Inline,
+    ),
+    DemoPage(
+        title = "ListStyle (列表样式)",
+        description = "与 CTMarkdown 相同的三级有序/无序嵌套，以及表格、图片和自定义 block 富内容。",
         markdown = """
-            - level 0 item one
-            - level 0 item two
-                - level 1 item with `inline code`
-                - nested table:
+            # 列表样式验证
 
-                    | Nested A | Nested B |
-                    |---|---|
-                    | cell | <custom-button action="nested">Nested Button</custom-button> |
+            ## 有序列表（三级嵌套）
 
-            - [ ] task unchecked
-            - [x] task checked
+            不同文本文本文本文本文本文本文本文本文本文本
 
-            1. ordered one
-            2. ordered two
+            1. 一级：需求评审
+               1. 二级：产品需求文档
+                  1. 三级：普通文本段落
+                  2. 三级：含表格
+
+                     | 模块 | 负责人 | 状态 |
+                     | :--- | :--- | :--- |
+                     | 登录 | Alice | 完成 |
+                     | 支付 | Bob | 进行中 |
+
+                  3. 三级：含图片
+
+                     ![架构图](https://picsum.photos/200/120)
+
+                  4. 三级：含自定义 Block（见本页下方等价 :::button）
+               2. 二级：技术方案
+            2. 一级：开发实现
+            3. 一级：测试验证
+
+            :::button label="提交按钮" action="submit"
+            :::
+
+            ## 无序列表（三级嵌套）
+
+            - 一级事项 A
+              - 二级事项 A.1
+                - 三级：普通文本
+                - 三级：含表格
+
+                  | 指标 | 值 |
+                  | :--- | :--- |
+                  | QPS | 1200 |
+                  | P99 | 45ms |
+
+                - 三级：含图片
+
+                  ![示意图](https://picsum.photos/180/100)
+
+                - 三级：含自定义 Block（见本页下方等价 :::button）
+              - 二级事项 A.2
+            - 一级事项 B
+            - 一级事项 C
+
+            :::button label="查看详情" action="detail"
+            :::
         """.trimIndent(),
-        styles = sampleStyles.copy(
-            baseBullet = BulletStyle(
-                shape = Shape(type = ShapeType.Circle, size = 7.dp, color = Color(0xFFB24E35)),
-                leadingSpacing = 12.dp,
-                itemSpacing = 8.dp,
-            ),
+        styles = ctBaseStyles.copy(
             baseOrder = OrderStyle(
-                fontColor = Color(0xFF0B57D0),
-                leadingSpacing = 12.dp,
-                bold = true,
-                itemSpacing = 8.dp,
+                fontColor = Color(0xFF7C3AED), fontSize = 15.sp, leading = 16.dp,
+                leadingSpacing = 10.dp, bold = true,
+            ),
+            baseBullet = BulletStyle(
+                leading = 10.dp, leadingSpacing = 10.dp,
+                shape = Shape(type = ShapeType.Ring, size = 7.dp, lineWidth = 1.dp, color = Color(0xFFF97316)),
             ),
         ),
-        styleNotes = listOf(
-            "baseBullet.shape.color/size 验证 bullet 标记。",
-            "baseOrder.fontColor 验证 ordered marker。",
-            "baseBullet/baseOrder.itemSpacing 验证 list item 间距。",
-        ),
+        styleNotes = listOf("order marker = #7C3AED / 15sp", "bullet = orange 7dp ring", "marker 与首行基线对齐"),
         styleEditor = DemoStyleEditor.Lists,
     ),
     DemoPage(
-        title = "Block Quote",
-        description = "验证引用背景、竖线宽度、颜色、圆角、嵌套引用和内部 inline code。",
+        title = "BlockQuoteStyle (引用样式)",
+        description = "验证引用块嵌套以及引用内的富内容（列表、表格、图片、自定义 block）。",
         markdown = """
-            > Quote level one with **bold** and `inline code`.
+            # 引用样式验证
+
+            ## 单层引用
+
+            > 这是一段普通引用文本。
+
+            ## 嵌套引用
+
+            > 外层引用
             >
-            > > Quote level two with nested content.
+            > > 二级嵌套引用
+            > >
+            > > > 三级嵌套引用：最深层文本
+
+            ## 引用内含列表
+
+            > 引用段落
             >
-            > Back to quote level one.
+            > 1. 有序项一
+            > 2. 有序项二
+            >
+            > - 无序项 A
+            > - 无序项 B
+
+            ## 引用内含表格
+
+            > 下面是引用中的表格：
+            >
+            > | 城市 | 温度 |
+            > | :--- | :--- |
+            > | 上海 | 28°C |
+            > | 北京 | 32°C |
+
+            ## 引用内含图片
+
+            > ![引用内图片](https://picsum.photos/200/100)
+
+            ## 引用内含自定义 Block
+
+            :::button label="引用内按钮" action="quote-action"
+            :::
         """.trimIndent(),
-        styles = sampleStyles.copy(
-            blockQuote = BlockQuoteStyle(
-                lineWidth = 6.dp,
-                lineColor = Color(0xFFB24E35),
-                lineCornerRadius = 3.dp,
-                lineMargin = 16.dp,
-                bottomMargin = 10.dp,
-                fontSize = 16.sp,
-                fontColor = Color(0xFF455A64),
-                backgroundColor = Color(0xFFFFF3E0),
-            ),
-        ),
-        styleNotes = listOf(
-            "blockQuote.lineWidth/lineColor 验证引用竖线。",
-            "blockQuote.backgroundColor 验证引用背景。",
-            "blockQuote.lineMargin/bottomMargin 验证内部对齐和底部间距。",
-        ),
+        styles = ctBaseStyles,
+        styleNotes = listOf("CTMarkdown 此页使用默认 BlockQuoteStyle，重点验证嵌套结构。"),
         styleEditor = DemoStyleEditor.BlockQuote,
     ),
     DemoPage(
-        title = "Code Block",
-        description = "验证代码块标题栏、边框、背景、圆角和多语言高亮。",
-        markdown = """
-            ```kotlin
-            data class User(val name: String)
-
-            fun hello(user: User) {
-                println("Hello, ${'$'}{user.name}")
-            }
-            ```
-
-            ```python
-            def hello(name):
-                print(f"Hello, {name}")
-            ```
-        """.trimIndent(),
-        styles = sampleStyles.copy(
-            code = CodeStyle(
-                codeFontColor = Color(0xFF263238),
-                codeFontSize = 14.sp,
-                codeBackgroundColor = Color(0xFFF7F9FB),
-                codeBackgroundRadius = 14.dp,
-                titleFontColor = Color(0xFF004D40),
-                titleBackgroundColor = Color(0xFFE0F2F1),
-                borderColor = Color(0xFF80CBC4),
-                borderWidth = 1.dp,
-                showTitle = true,
-                syntaxKeywordColor = Color(0xFF0B57D0),
-                syntaxStringColor = Color(0xFF188038),
-                syntaxCommentColor = Color(0xFF8A8A8A),
-                syntaxFunctionColor = Color(0xFF8E24AA),
+        title = "HorizonRuleStyle (分割线样式)",
+        description = "控制分割线粗细、颜色和分割线前后段落间距。",
+        markdown = "# Horizon Rule Color Head\n分割线上文\n\n---\n\n分割线下文",
+        styles = ctBaseStyles.copy(
+            horizonRule = HorizonRuleStyle(
+                height = 2.dp, color = Color(0xFFFB7185), paragraphSpacing = 14.dp, paragraphSpacingBefore = 10.dp,
             ),
         ),
-        styleNotes = listOf(
-            "code.codeBackgroundRadius/borderWidth 验证代码块外观。",
-            "code.showTitle/titleBackgroundColor 验证标题栏。",
-            "syntax*Color 验证 commonMain 高亮颜色。",
-        ),
-        styleEditor = DemoStyleEditor.CodeBlock,
+        styleNotes = listOf("height = 2dp", "color = #FB7185", "spacingBefore = 10dp / spacingAfter = 14dp"),
+        styleEditor = DemoStyleEditor.HorizontalRule,
     ),
     DemoPage(
-        title = "Custom View",
-        description = "验证顶层 custom-card/custom-button 注册和点击回调。",
+        title = "ImageStyle (图片样式)",
+        description = "与 CTMarkdown 相同的普通图、宽图、长图、inline 图和表格图片组合。",
         markdown = """
-            <custom-card title="Demo Custom Card">
-            I am a custom view. Tap this card to test custom click callback.
-            </custom-card>
+            # Image Color Head
+            ### Block 图（普通/宽图/长图）
+            ![普通图](https://picsum.photos/220/160)
 
-            <custom-button action="demo">Custom Button</custom-button>
+            ![宽图](https://picsum.photos/420/120)
+
+            ![长图](https://picsum.photos/120/420)
+
+            ### Inline 图
+            这是一段带 inline 图的文本 ![inlineImage](https://picsum.photos/20/20) 文本继续。
+
+            ### 表格中 inline 图 + 宽图/长图
+            | case | preview | note |
+            | --- | --- | --- |
+            | inline 图 | 文本前 ![inlineImage](https://picsum.photos/20/20) 文本后 | inline in cell |
+            | 宽图 | ![TableWide](https://picsum.photos/320/90) | wide in cell |
+            | 长图 | ![TableLong](https://picsum.photos/90/320) | long in cell |
         """.trimIndent(),
-        styles = sampleStyles,
-        styleNotes = listOf(
-            "custom-card/custom-button 在 composeApp 注册。",
-            "渲染链路由 commonmark registry hook AST block。",
-            "点击事件写入系统 log。",
+        styles = ctBaseStyles.copy(
+            image = ImageStyle(
+                cornerRadius = 12.dp, borderWidth = 2.dp, borderColor = Color(0xFF0EA5E9),
+                placeholderColor = Color(0xFFE0F2FE), backgroundColor = Color.White,
+                longImageHeight = 220.dp, failureImageScaleType = FailureImageScaleType.Center,
+            ),
         ),
+        styleNotes = listOf("corner = 12dp", "border = 2dp #0EA5E9", "longImageHeight = 220dp"),
+        styleEditor = DemoStyleEditor.Images,
+    ),
+    DemoPage(
+        title = "ViewProxy (渲染代理)",
+        description = "验证普通位置、子节点位置和表格内部的 block image、inline image、inline link 替换。",
+        markdown = """
+            # ViewProxy 验证
+
+            ## 1. 普通位置替换 inline/block
+
+            普通段落 inline image：前 ![vp-inline](vp://inline/normal-image) 后；inline link：前 [](vp://link/normal-empty-link) 后；带文本 link：[should be replaced](vp://link/normal-text-link)。
+
+            ![vp-block](vp://block/normal-card "normal block")
+
+            ## 2. 子节点位置替换 inline/block
+
+            - 列表项 inline image：![inlineImage](vp://inline/list-image)，inline link：[](vp://link/list-link)
+            - 列表项 block image：
+
+              ![vp-block](vp://block/list-card "list block")
+
+            > 引用 inline image：![inlineImage](vp://inline/quote-image)，inline link：[](vp://link/quote-link)
+            >
+            > ![vp-block](vp://block/quote-card "quote block")
+
+            ## 3. 表格内部内容替换 inline/block
+
+            | case | inline content | block-like content |
+            | --- | --- | --- |
+            | image | before ![vp-inline](vp://inline/table-image) after | ![vp-block](vp://block/table-image-card) |
+            | link | before [](vp://link/table-empty-link) after | [text link](vp://link/table-text-link) |
+        """.trimIndent(),
+        styles = ctBaseStyles.copy(
+            table = ctBaseStyles.table.copy(
+                minColumnWidth = 120.dp, cellLeftRightPadding = 12.dp, cellTopBottomPadding = 10.dp, showTitle = true,
+            ),
+        ),
+        styleNotes = listOf("vp://block -> Compose block", "vp://inline -> Compose inline", "vp://link -> Compose inline"),
+    ),
+    DemoPage(
+        title = "RegexTextStyle (正则匹配样式)",
+        description = "通过正则规则对命中文本增加颜色、下划线、点击行为与业务标记。",
+        markdown = "# Regex Color Head\n今日推荐：SKU-12345，状态 HOT。\n普通文本不会被正则样式影响。",
+        styles = ctBaseStyles.copy(
+            regexText = RegexTextStyle(
+                ruleGroups = listOf(
+                    RegexRuleGroup(
+                        id = "rule1", patterns = listOf("SKU-\\d+"), color = Color(0xFFDC2626), clickable = true,
+                        underline = true, underlineStyle = UnderlineStyle(3.dp, Color(0xFFDC2626), 4.dp),
+                    ),
+                    RegexRuleGroup(
+                        id = "rule2", patterns = listOf("HOT"), color = Color(0xFFD97706),
+                        underline = true, underlineStyle = UnderlineStyle(3.dp, Color(0xFFD97706), 4.dp),
+                    ),
+                ),
+            ),
+        ),
+        styleNotes = listOf("SKU-\\d+ = #DC2626", "HOT = #D97706", "两组规则都带 underline"),
+    ),
+    DemoPage(
+        title = "CustomBlock (:::button)",
+        description = "CTMarkdown CustomView 页的非 HTML 等价实现：结构化属性、block 内容和多级列表前后续渲染。",
+        markdown = """
+            # CustomBlock 验证
+
+            ## 多级列表中的 Block CustomBlock（两个按钮位于不同层级语义）
+
+            1. 一级列表：提交操作
+               1. 二级列表：取消操作
+            2. 一级列表：普通文本收尾，确认列表后续内容正常渲染。
+
+            :::button label="level 1 block button" id="btn_list_level_1" action="submit" style="primary"
+            :::
+
+            :::button label="level 2 block button" id="btn_list_level_2" action="cancel" style="secondary" data-track="home.cancel"
+            :::
+
+            Inline 自定义内容不再借助 HTML；inline 替换统一使用 ViewProxy，block 扩展统一使用 `:::` fence。
+        """.trimIndent(),
+        styles = ctBaseStyles,
+        styleNotes = listOf("不解析 HTML", ":::button attributes 结构化透传", "block spacing 由 customBlockSpacing 管理"),
+    ),
+    DemoPage(
+        title = "Dark Default Styles",
+        description = "Compose 扩展：验证 CTMarkdown defaultStyles 对应的暗色 palette。",
+        markdown = sampleMarkdown,
+        styles = defaultMarkdownStyles(isDarkMode = true),
+    ),
+    DemoPage(
+        title = "Refresh Styles",
+        description = "Compose 扩展：更新 styles 即刷新当前 blocks，不重新解析，也不重置动画会话。",
+        markdown = "# Live style refresh\n\n先渲染，再修改字号、行高、颜色或间距并点击 **Refresh Styles（不重播）**。",
+        styles = ctBaseStyles,
+        styleEditor = DemoStyleEditor.Paragraph,
+        showPlaybackControls = true,
+    ),
+    DemoPage(
+        title = "Animation / Append",
+        description = "Compose 扩展：同一 start 入口通过 renderMode 区分直接展示、从头动画和 append printing。",
+        markdown = sampleMarkdown,
+        styles = ctBaseStyles,
+        showPlaybackControls = true,
     ),
 )

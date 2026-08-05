@@ -31,6 +31,7 @@ import com.ptrain.markdown.commonmark.render.inline.InlineContent
 import com.ptrain.markdown.commonmark.render.inline.inlineText
 import com.ptrain.markdown.commonmark.render.model.tableFromAst
 import com.ptrain.markdown.commonmark.semanticChildren
+import com.ptrain.markdown.commonmark.MarkdownProxyRenderScope
 import org.intellij.markdown.MarkdownElementTypes
 
 @Composable
@@ -158,10 +159,10 @@ private fun TableCell(
         val cellDocument = remember(cell, parser) { parser.parse(cell) }
         val cellContext = context.withSource(cell)
         val rootContext = MarkdownAstBlockContext(cell, cellDocument.root, styles, parser, context.eventCallback, segmentIndex)
-        val customRendered = context.astBlockRenderers.any { it.render(rootContext) } ||
+        val customRendered = context.renderers.blockRenderers().any { it.render(rootContext) } ||
             cellDocument.root.semanticChildren().any { child ->
                 val childContext = MarkdownAstBlockContext(cell, child, styles, parser, context.eventCallback, segmentIndex)
-                context.astBlockRenderers.any { it.render(childContext) }
+                context.renderers.blockRenderers().any { it.render(childContext) }
             }
         if (!customRendered) {
             val blockImageParagraph = cellDocument.root.blockImageParagraphOrNull()
@@ -176,9 +177,10 @@ private fun TableCell(
                                 node = it,
                                 segmentIndex = segmentIndex,
                                 quoteDepth = 0,
+                                listDepth = 0,
                             ),
                             modifier = Modifier.width(imageWidth),
-                            widthToHeightRatio = TableCellBlockImageWidthToHeightRatio,
+                            proxyScope = MarkdownProxyRenderScope.TableCell,
                         )
                     }
             } else if (cellDocument.root.hasInlineComposeContent()) {
@@ -191,6 +193,8 @@ private fun TableCell(
                     textFontSize = cellStyle.fontSize,
                     textLineHeight = cellStyle.fontSize * 1.45f,
                     textColor = cellStyle.fontColor,
+                    viewProxyResolver = context.renderers.viewProxyResolver(),
+                    proxyScope = MarkdownProxyRenderScope.TableCell,
                 )
             } else {
                 Text(
@@ -203,5 +207,3 @@ private fun TableCell(
         }
     }
 }
-
-private const val TableCellBlockImageWidthToHeightRatio = 638f / 360f

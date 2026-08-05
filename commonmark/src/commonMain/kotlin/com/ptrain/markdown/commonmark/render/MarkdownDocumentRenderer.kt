@@ -5,10 +5,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.ptrain.markdown.commonmark.CommonMarkParser
 import com.ptrain.markdown.commonmark.MarkdownAstBlockContext
 import com.ptrain.markdown.commonmark.MarkdownAstBlockRenderer
 import com.ptrain.markdown.commonmark.MarkdownEventCallback
+import com.ptrain.markdown.commonmark.MarkdownCustomBlockContext
+import com.ptrain.markdown.commonmark.MarkdownCustomBlockNode
+import com.ptrain.markdown.commonmark.MarkdownRendererRegistry
 import com.ptrain.markdown.commonmark.MarkdownStyles
 import com.ptrain.markdown.commonmark.isStructuralMarkdownToken
 import com.ptrain.markdown.commonmark.render.block.BlockQuoteBlock
@@ -30,7 +34,7 @@ internal data class MarkdownRenderContext(
     val source: String,
     val styles: MarkdownStyles,
     val parser: CommonMarkParser,
-    val astBlockRenderers: List<MarkdownAstBlockRenderer>,
+    val renderers: MarkdownRendererRegistry,
     val eventCallback: MarkdownEventCallback,
 ) {
     fun withSource(source: String): MarkdownRenderContext = copy(source = source)
@@ -40,6 +44,7 @@ internal data class MarkdownAnimationController(
     val runtime: MarkdownAnimationRuntime,
     val spec: MarkdownAnimationSpec,
     val onBlockComplete: (String) -> Unit,
+    val durations: Map<String, Int>,
 )
 
 internal data class MarkdownBlockScope(
@@ -47,6 +52,7 @@ internal data class MarkdownBlockScope(
     val node: ASTNode,
     val segmentIndex: Int,
     val quoteDepth: Int,
+    val listDepth: Int,
 )
 
 @Composable
@@ -55,6 +61,7 @@ internal fun MarkdownDocumentRenderer(
     modifier: Modifier = Modifier,
     context: MarkdownRenderContext,
     quoteDepth: Int,
+    listDepth: Int = 0,
     spacingMode: MarkdownSpacingMode = MarkdownSpacingMode.Normal,
     animationController: MarkdownAnimationController? = null,
 ) {
@@ -68,6 +75,7 @@ internal fun MarkdownDocumentRenderer(
                 index = index,
                 context = context,
                 quoteDepth = quoteDepth,
+                listDepth = listDepth,
                 spacingMode = spacingMode,
                 animationController = animationController,
             )
@@ -82,6 +90,7 @@ private fun MarkdownPlannedBlock(
     index: Int,
     context: MarkdownRenderContext,
     quoteDepth: Int,
+    listDepth: Int,
     spacingMode: MarkdownSpacingMode,
     animationController: MarkdownAnimationController?,
 ) {
@@ -89,6 +98,15 @@ private fun MarkdownPlannedBlock(
     val animationRuntime = animationController?.runtime
     if (animationRuntime != null && !animationRuntime.shouldRender(animationKey)) {
         return
+    }
+
+    val spacingBefore = if (spacingMode == MarkdownSpacingMode.TrimOuter && index == 0) {
+        0.dp
+    } else {
+        MarkdownSpacing.before(block.node, context.styles, spacingMode)
+    }
+    if (spacingBefore.value > 0f) {
+        Spacer(Modifier.height(spacingBefore))
     }
 
     val node = block.node
@@ -99,6 +117,7 @@ private fun MarkdownPlannedBlock(
                 node = node,
                 segmentIndex = index,
                 quoteDepth = quoteDepth,
+                listDepth = listDepth,
             ),
         )
     }
@@ -108,13 +127,21 @@ private fun MarkdownPlannedBlock(
         MarkdownAnimatedBlock(
             animationKey = animationKey,
             animationSpec = animationController.spec,
+            durationMillis = animationController.durations[animationKey] ?: animationController.spec.durationMillis,
+            typewriterEnabled = block.type == MarkdownBlockPlanType.Text ||
+                block.type == MarkdownBlockPlanType.List ||
+                block.type == MarkdownBlockPlanType.BlockQuote,
             onComplete = { animationController.onBlockComplete(animationKey) },
             content = blockContent,
         )
     } else {
         blockContent()
     }
-    val spacing = MarkdownSpacing.after(node, blockPlans.getOrNull(index + 1)?.node, context.styles, spacingMode)
+    val spacing = if (spacingMode == MarkdownSpacingMode.TrimOuter && index == blockPlans.lastIndex) {
+        0.dp
+    } else {
+        MarkdownSpacing.after(node, context.styles, spacingMode)
+    }
     if (spacing.value > 0f) {
         Spacer(Modifier.height(spacing))
     }
@@ -124,6 +151,10 @@ private fun MarkdownPlannedBlock(
 private fun MarkdownBlock(scope: MarkdownBlockScope) {
     val context = scope.context
     val node = scope.node
+    if (node is MarkdownCustomBlockNode) {
+        MarkdownCustomBlock(scope, node)
+        return
+    }
     val customContext = MarkdownAstBlockContext(
         source = context.source,
         node = node,
@@ -132,7 +163,7 @@ private fun MarkdownBlock(scope: MarkdownBlockScope) {
         events = context.eventCallback,
         segmentIndex = scope.segmentIndex,
     )
-    if (context.astBlockRenderers.any { it.render(customContext) }) return
+    if (context.renderers.blockRenderers().any { it.render(customContext) }) return
 
     when (node.type) {
         MarkdownElementTypes.ATX_1,
@@ -163,4 +194,37 @@ private fun MarkdownBlock(scope: MarkdownBlockScope) {
         MarkdownTokenTypes.HORIZONTAL_RULE -> HorizontalRuleBlock(context.styles)
         else -> TextFallbackBlock(scope)
     }
+}
+
+@Composable
+private fun MarkdownCustomBlock(scope: MarkdownBlockScope, node: MarkdownCustomBlockNode) {
+    val context = scope.context
+    val body = node.content(context.source)
+    val renderer = context.renderers.customBlockRenderer(node.name)
+    val renderBody: @Composable () -> Unit = {
+        val document = context.parser.parse(body)
+        MarkdownDocumentRenderer(
+            nodes = document.root.children,
+            context = context.withSource(body),
+            quoteDepth = scope.quoteDepth,
+            listDepth = scope.listDepth,
+            spacingMode = MarkdownSpacingMode.TrimOuter,
+        )
+    }
+    if (renderer == null) {
+        renderBody()
+        return
+    }
+    renderer.render(
+        MarkdownCustomBlockContext(
+            name = node.name,
+            attributes = node.attributes,
+            content = body,
+            raw = context.source.substring(node.startOffset, node.endOffset),
+            styles = context.styles,
+            segmentIndex = scope.segmentIndex,
+            events = context.eventCallback,
+            renderContent = renderBody,
+        ),
+    )
 }

@@ -30,11 +30,17 @@ data class MarkdownStyles(
     val underline: UnderlineStyle = UnderlineStyle(),
     val image: ImageStyle = ImageStyle(),
     val regexText: RegexTextStyle = RegexTextStyle(),
+    val customBlockSpacing: BlockSpacing = BlockSpacing(),
 ) {
     fun titleStyle(level: Int): TitleStyle = titleStyles.getOrNull(level - 1) ?: TitleStyle()
     fun orderStyle(level: Int): OrderStyle = orderStyles[level] ?: baseOrder
     fun bulletStyle(level: Int): BulletStyle = bulletStyles[level] ?: baseBullet
 }
+
+data class BlockSpacing(
+    val before: Dp = 0.dp,
+    val after: Dp = 10.dp,
+)
 
 data class ParagraphStyle(
     val fontSize: TextUnit = 15.sp,
@@ -112,6 +118,8 @@ data class TableStyle(
     val showTitle: Boolean = false,
     val stickyHeader: Boolean = false,
     val stickyHeaderBackgroundColor: Color = Color.Transparent,
+    val paragraphSpacing: Dp = 10.dp,
+    val paragraphSpacingBefore: Dp = 0.dp,
 )
 
 data class TableCellStyle(
@@ -128,7 +136,16 @@ data class OrderStyle(
     val leadingSpacing: Dp = 5.dp,
     val bold: Boolean = true,
     val itemSpacing: Dp? = null,
-)
+    val leadings: List<Dp> = emptyList(),
+    val leadingSpacings: List<Dp> = emptyList(),
+    val itemSpacings: List<Dp> = emptyList(),
+    val paragraphSpacing: Dp = 10.dp,
+    val paragraphSpacingBefore: Dp = 0.dp,
+) {
+    fun leadingAtLevel(level: Int): Dp = leadings.atLevel(level) ?: leading
+    fun leadingSpacingAtLevel(level: Int): Dp = leadingSpacings.atLevel(level) ?: leadingSpacing
+    fun itemSpacingAtLevel(level: Int): Dp? = itemSpacings.atLevel(level) ?: itemSpacing
+}
 
 data class BulletStyle(
     val shape: Shape = Shape(
@@ -139,7 +156,16 @@ data class BulletStyle(
     val leadingSpacing: Dp = 8.dp,
     val leading: Dp = 1.dp,
     val itemSpacing: Dp? = null,
-)
+    val leadings: List<Dp> = emptyList(),
+    val leadingSpacings: List<Dp> = emptyList(),
+    val itemSpacings: List<Dp> = emptyList(),
+    val paragraphSpacing: Dp = 10.dp,
+    val paragraphSpacingBefore: Dp = 0.dp,
+) {
+    fun leadingAtLevel(level: Int): Dp = leadings.atLevel(level) ?: leading
+    fun leadingSpacingAtLevel(level: Int): Dp = leadingSpacings.atLevel(level) ?: leadingSpacing
+    fun itemSpacingAtLevel(level: Int): Dp? = itemSpacings.atLevel(level) ?: itemSpacing
+}
 
 data class Shape(
     val type: ShapeType = ShapeType.Circle,
@@ -176,6 +202,8 @@ data class BlockQuoteStyle(
     val fontSize: TextUnit? = null,
     val fontColor: Color = Color(0xFF666666),
     val backgroundColor: Color = Color(0xFFF1F5F3),
+    val paragraphSpacingBefore: Dp = 0.dp,
+    val paragraphSpacing: Dp? = null,
 )
 
 data class CodeStyle(
@@ -199,6 +227,8 @@ data class CodeStyle(
     val codeTypeface: FontFamily = FontFamily.Monospace,
     val blockLeading: Dp = 8.dp,
     val showTitle: Boolean = true,
+    val paragraphSpacingBefore: Dp = 0.dp,
+    val paragraphSpacing: Dp? = null,
     val syntaxKeywordColor: Color = Color(0xFF0B57D0),
     val syntaxStringColor: Color = Color(0xFF188038),
     val syntaxNumberColor: Color = Color(0xFFB26A00),
@@ -223,7 +253,14 @@ data class ImageStyle(
     val failureImage: String? = null,
     val failureImageScaleType: FailureImageScaleType = FailureImageScaleType.CenterCrop,
     val inlineImageKey: String = "inlineImage",
+    val paragraphSpacing: Dp = 10.dp,
+    val paragraphSpacingBefore: Dp = 0.dp,
 )
+
+private fun List<Dp>.atLevel(level: Int): Dp? {
+    if (isEmpty()) return null
+    return get(level.coerceIn(0, lastIndex))
+}
 
 enum class FailureImageScaleType {
     CenterCrop,
@@ -260,3 +297,58 @@ data class MenuStyle(
     val textColor: Color = Color(0xFF333333),
     val cornerRadius: Dp = 8.dp,
 )
+
+/** CTMarkdown-compatible default palette without any platform resource dependency. */
+fun defaultMarkdownStyles(isDarkMode: Boolean = false): MarkdownStyles {
+    if (!isDarkMode) return MarkdownStyles()
+    val paragraph = Color(0xFFE0E0E0)
+    val secondary = Color(0xFFB0B0B0)
+    return MarkdownStyles(
+        paragraph = ParagraphStyle(
+            fontColor = paragraph,
+            selectionHighlightColor = Color(0x665BA3F5),
+            selectionHandleColor = Color(0xFF5BA3F5),
+            menuStyle = MenuStyle(backgroundColor = Color(0xFF2D2D36), textColor = paragraph),
+        ),
+        horizonRule = HorizonRuleStyle(color = Color(0xFF3D3D4A)),
+        link = LinkStyle(fontColor = Color(0xFF5BA3F5)),
+        table = TableStyle(
+            title = TableCellStyle(Color(0xFF2D2D36), 15.sp, secondary),
+            header = TableCellStyle(Color(0xFF252530), 13.sp, secondary),
+            body = TableCellStyle(Color(0xFF1E1E24), 13.sp, paragraph),
+            borderColor = Color(0xFF4D4D5C),
+        ),
+        titleStyles = MarkdownStyles().titleStyles.map { it.copy(fontColor = paragraph) },
+        baseOrder = OrderStyle(fontColor = Color(0xFFB0B8C8)),
+        baseBullet = BulletStyle(shape = Shape(size = 5.dp, color = Color(0xFFB0B8C8))),
+        footnote = FootnoteStyle(
+            fontColor = secondary,
+            backgroundColor = Color(0x1E3D5A8C),
+        ),
+        blockQuote = BlockQuoteStyle(
+            lineColor = Color(0xFF4D4D5C),
+            fontColor = secondary,
+            backgroundColor = Color(0xFF252530),
+        ),
+        code = CodeStyle(
+            inlineFontColor = Color(0xFF6BB3FF),
+            inlineBackgroundColor = Color(0x2E2D3A5C),
+            codeFontColor = paragraph,
+            codeBackgroundColor = Color(0xFF252530),
+            titleFontColor = secondary,
+            titleBackgroundColor = Color(0xFF2D2D36),
+            borderColor = Color(0xFF4D4D5C),
+            syntaxKeywordColor = Color(0xFF82AAFF),
+            syntaxStringColor = Color(0xFFC3E88D),
+            syntaxNumberColor = Color(0xFFF78C6C),
+            syntaxCommentColor = Color(0xFF7F848E),
+            syntaxFunctionColor = Color(0xFFC792EA),
+            syntaxPunctuationColor = Color(0xFFB0B0B0),
+        ),
+        underline = UnderlineStyle(color = Color(0x7A5BA3F5)),
+        image = ImageStyle(
+            placeholderColor = Color(0xFF3A3A44),
+            backgroundColor = Color(0xFF252530),
+        ),
+    )
+}

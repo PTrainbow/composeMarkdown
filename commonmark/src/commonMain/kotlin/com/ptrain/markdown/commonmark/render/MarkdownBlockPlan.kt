@@ -2,6 +2,7 @@ package com.ptrain.markdown.commonmark.render
 
 import com.ptrain.markdown.commonmark.isStructuralMarkdownToken
 import com.ptrain.markdown.commonmark.blockImageParagraphOrNull
+import com.ptrain.markdown.commonmark.MarkdownCustomElementType
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
@@ -116,6 +117,7 @@ private fun ASTNode.planType(): MarkdownBlockPlanType {
         -> MarkdownBlockPlanType.CodeBlock
         MarkdownElementTypes.IMAGE -> MarkdownBlockPlanType.BlockImage
         GFMElementTypes.TABLE -> MarkdownBlockPlanType.Table
+        MarkdownCustomElementType -> MarkdownBlockPlanType.CustomView
         MarkdownElementTypes.HTML_BLOCK -> MarkdownBlockPlanType.CustomView
         org.intellij.markdown.MarkdownTokenTypes.HORIZONTAL_RULE -> MarkdownBlockPlanType.ThematicBreak
         else -> MarkdownBlockPlanType.Fallback

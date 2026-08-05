@@ -26,7 +26,7 @@ The project contains:
 - Kotlin: `2.0.21`
 - Compose Multiplatform: `1.7.1`
 - Android Gradle Plugin: `8.9.1`
-- JetBrains Markdown parser: `0.7.3`
+- JetBrains Markdown parser: `0.7.5`
 - minSdk: `24`
 - Java toolchain: `11`
 
@@ -110,16 +110,22 @@ Example:
 
 ```kotlin
 import com.ptrain.markdown.commonmark.render.MarkdownAnimationSpec
+import com.ptrain.markdown.commonmark.render.MarkdownAnimationMode
 import com.ptrain.markdown.commonmark.render.MarkdownRenderMode
 
 MarkdownText(
     markdown = markdown,
     renderMode = MarkdownRenderMode.AppendPrinting,
-    animationSpec = MarkdownAnimationSpec(durationMillis = 260),
+    animationSpec = MarkdownAnimationSpec(
+        mode = MarkdownAnimationMode.Typewriter,
+        durationMillis = 600,
+        intervalMillis = 25,
+        chunkSize = 1,
+    ),
 )
 ```
 
-Animation is block-level. Nested list items, blockquote children, tables, and custom-rendered blocks are treated as part of their top-level block.
+`BlockFade` fades each block. `Typewriter` uses `intervalMillis/chunkSize` as its natural speed; `durationMillis` is the total batch budget, so a large append batch accelerates every text block by the same ratio instead of building an ever-growing queue. Non-text replacement content keeps block-level behavior.
 
 ## Styling
 
@@ -150,6 +156,35 @@ MarkdownText(
     styles = styles,
 )
 ```
+
+Every block owns its spacing. `paragraphSpacingBefore` and `paragraphSpacing` mean before/after on paragraph, heading, image, table, code, blockquote, list, and horizontal-rule styles; boundaries are the sum of the two neighboring blocks' own values. `customBlockSpacing` covers `:::name` blocks. There is no next-node-type spacing override.
+
+List `leadings`, `leadingSpacings`, and `itemSpacings` configure each nesting level and reuse the last value for deeper levels, matching CTMarkdown. Ordered markers preserve the source start number.
+
+## Light and Dark Defaults
+
+`MarkdownText` follows the system dark mode when `styles` is omitted. To select explicitly:
+
+```kotlin
+val light = defaultMarkdownStyles(isDarkMode = false)
+val dark = defaultMarkdownStyles(isDarkMode = true)
+```
+
+The dark palette covers text, links, list markers, blockquotes, tables, inline/code blocks, rules, image placeholders, underlines, footnotes, selection, and menus.
+
+## Blocks and Style Refresh
+
+Use `CommonMarkParser.parse()` off the UI path and pass its `CommonMarkDocument` directly to `MarkdownBlocks(...)` to skip parsing during rendering.
+
+The same rendering entry covers direct display, playback from the beginning, and incremental snapshots:
+
+```kotlin
+MarkdownBlocks(blocks, renderMode = MarkdownRenderMode.Direct)
+MarkdownBlocks(blocks, renderMode = MarkdownRenderMode.Animated, playbackKey = messageId)
+MarkdownBlocks(nextSnapshot, renderMode = MarkdownRenderMode.AppendPrinting)
+```
+
+Use `MarkdownText` for a Markdown string and `MarkdownBlocks` for a pre-parsed `CommonMarkDocument`; both take the same `styles`, `renderMode`, and animation parameters. Change `playbackKey` when a new message/session must replay from the beginning. Updating `styles` recomposes the current blocks in place without resetting the current playback state, which is the Compose equivalent of `refreshStyles()`.
 
 ## Events
 
@@ -219,23 +254,22 @@ Exposure events are emitted only when visibility state or integer visible percen
 
 ## Custom Block Rendering
 
-The current extension point is `MarkdownAstBlockRenderer`. It is an AST block renderer, not a full custom tag registry.
+Custom blocks use colon fences and do not rely on HTML:
 
-That means:
+```markdown
+:::tips title="Read this" collapsible
+The body supports **nested Markdown**.
+:::
+```
 
-- Register block renderers with `markdownRenderers { block(...) }`.
-- Each renderer receives `MarkdownAstBlockContext`.
-- The renderer decides whether it can handle the current AST block.
-- Return `true` only after rendering Compose UI for that block.
-- Return `false` to let the default Markdown renderer handle the block.
-- Attribute parsing is not provided as a framework-level API today; if you match raw HTML-like blocks, parse only the small shape you own.
+The opening line provides the block name and optional quoted/unquoted attributes. A flag such as `collapsible` has the value `"true"`.
 
 Example:
 
 ```kotlin
 val renderers = remember {
     markdownRenderers {
-        block(CustomCardRenderer)
+        customBlock("tips", TipsRenderer)
     }
 }
 
@@ -247,46 +281,42 @@ MarkdownText(
 ```
 
 ```kotlin
-private object CustomCardRenderer : MarkdownAstBlockRenderer {
+private object TipsRenderer : MarkdownCustomBlockRenderer {
     @Composable
-    override fun render(context: MarkdownAstBlockContext): Boolean {
-        val raw = context.raw.trim()
-        if (!raw.startsWith("<custom-card")) {
-            return false
-        }
-
-        val title = raw
-            .substringAfter("title=\"", missingDelimiterValue = "")
-            .substringBefore("\"", missingDelimiterValue = "")
-            .ifEmpty { "Custom Card" }
-
-        val content = raw
-            .substringAfter(">", missingDelimiterValue = "")
-            .substringBeforeLast("</", missingDelimiterValue = "")
-            .trim()
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    context.notifyCustomViewClicked(
-                        tag = "custom-card",
-                        attributes = mapOf("title" to title),
-                        content = content,
-                    )
-                },
-        ) {
+    override fun render(context: MarkdownCustomBlockContext) {
+        Surface(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {
-                Text(title)
-                Text(content)
+                Text(context.attributes["title"] ?: "Tips")
+                context.Content()
             }
         }
-        return true
     }
 }
 ```
 
-This API is useful for controlled block-level replacements in the demo or product code. If the project needs a stricter custom tag system later, it should be designed as a separate parser/renderer contract instead of hidden inside README examples.
+Unknown custom block names degrade gracefully by rendering their body as ordinary Markdown. `MarkdownAstBlockRenderer` remains available for lower-level AST replacements.
+
+## View Proxy
+
+`MarkdownViewProxyResolver` mirrors CTMarkdown's proxy semantics in a Compose-safe form. Block images, inline images, and inline links can return `Original`, `Skip`, or `Replace`:
+
+```kotlin
+val renderers = markdownRenderers {
+    viewProxy(object : MarkdownViewProxyResolver {
+        @Composable
+        override fun proxyInlineImage(context: MarkdownImageProxyContext): MarkdownProxyResult {
+            if (!context.image.destination.startsWith("badge://")) {
+                return MarkdownProxyResult.Original
+            }
+            return MarkdownProxyResult.Replace {
+                Text(context.image.description)
+            }
+        }
+    })
+}
+```
+
+The replacement is Compose content, so the same resolver works on Android and iOS without Android `View`, `Drawable`, or Span dependencies.
 
 ## Supported Syntax
 
@@ -299,7 +329,8 @@ This API is useful for controlled block-level replacements in the demo or produc
 - Ordered and unordered lists
 - Horizontal rules
 - Tables
-- Basic HTML/raw blocks through default fallback or custom block renderers
+- `:::name` custom blocks with attributes and nested Markdown
+- Basic HTML/raw blocks through the default fallback (custom extensions should prefer colon blocks)
 
 ## Syntax Highlighting
 

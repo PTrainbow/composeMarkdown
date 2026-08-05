@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
@@ -39,6 +40,7 @@ internal fun MarkdownStyleEditorPanel(
     notes: List<String>,
     styles: MarkdownStyles,
     onStylesChange: (MarkdownStyles) -> Unit,
+    onRefreshStyles: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (editor == DemoStyleEditor.None && notes.isEmpty()) {
@@ -102,6 +104,11 @@ internal fun MarkdownStyleEditorPanel(
                             DemoStyleEditor.BlockQuote -> BlockQuoteControls(styles, onStylesChange)
                             DemoStyleEditor.CodeBlock -> CodeBlockControls(styles, onStylesChange)
                             DemoStyleEditor.None -> Unit
+                        }
+                        if (editor != DemoStyleEditor.None) {
+                            OutlinedButton(onClick = onRefreshStyles) {
+                                Text("Refresh Styles（不重播）")
+                            }
                         }
                     }
                 }

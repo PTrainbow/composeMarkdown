@@ -25,7 +25,14 @@ internal fun ParagraphBlock(scope: MarkdownBlockScope) {
     }
 
     if (node.hasInlineComposeContent()) {
-        InlineContent(source, node, styles, events, scope.segmentIndex)
+        InlineContent(
+            source,
+            node,
+            styles,
+            events,
+            scope.segmentIndex,
+            scope.context.renderers.viewProxyResolver(),
+        )
     } else {
         Text(
             text = inlineText(source, node, styles),

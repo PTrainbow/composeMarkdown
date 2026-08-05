@@ -14,7 +14,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api("org.jetbrains:markdown:0.7.3")
+            api("org.jetbrains:markdown:0.7.5")
             api(compose.runtime)
             api(compose.foundation)
             api(compose.material3)

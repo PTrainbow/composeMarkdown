@@ -6,7 +6,11 @@ import com.ptrain.markdown.commonmark.render.inline.inlineTextPlain
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 
-data class MarkdownImage(val description: String, val destination: String)
+data class MarkdownImage(
+    val description: String,
+    val destination: String,
+    val title: String = "",
+)
 
 internal fun imageFromAst(source: String, node: ASTNode): MarkdownImage? {
     if (node.type != MarkdownElementTypes.IMAGE) return null
@@ -21,5 +25,11 @@ internal fun imageFromAst(source: String, node: ASTNode): MarkdownImage? {
         .firstOrNull { it.type == MarkdownElementTypes.LINK_TEXT }
         ?.let { inlineTextPlain(source, it) }
         .orEmpty()
-    return MarkdownImage(description, destination)
+    val title = node.descendants()
+        .firstOrNull { it.type == MarkdownElementTypes.LINK_TITLE }
+        ?.raw(source)
+        ?.trim()
+        ?.trim('"', '\'', '(', ')')
+        .orEmpty()
+    return MarkdownImage(description, destination, title)
 }

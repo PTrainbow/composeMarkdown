@@ -17,9 +17,9 @@ internal val sampleMarkdown = """
     ***This is bold and italic text***
     ~~Strikethrough~~
 
-    <custom-card title="Custom Card">
-    I am a custom view rendered from a top-level markdown node.
-    </custom-card>
+    :::tips title="Custom Block"
+    I am a **custom block** rendered without HTML.
+    :::
 
     ---
 
@@ -28,15 +28,11 @@ internal val sampleMarkdown = """
     - Unordered 2 level:0
         - Unordered 1 level:1
         - Unordered 2 level:1
-        - Nested table and custom view:
+        - Nested table and proxied inline image:
 
-            | nested header | nested body |
+            | Nested A | Nested B |
             |---|---|
-            | nested `code` | <custom-button action="nested">Nested Button</custom-button> |
-
-            <custom-card title="Nested Custom Card">
-            I am a custom view inside a second-level list item.
-            </custom-card>
+            | nested `code` | plain text cell |
 
     - [ ] Task undone
     - [x] Task done
@@ -44,7 +40,7 @@ internal val sampleMarkdown = """
     2. Ordered 2 level:0
         1. Ordered 1 level:1
         2. Ordered 2 level:1
-     3. Ordered 2 level:1
+        3. Ordered 3 level:1
 
     ---
 
@@ -70,7 +66,7 @@ internal val sampleMarkdown = """
     | header1 | header2 | header3 | header4 | header5 | header6 |
     |-------|-------|-------|-------|-------|-------|
     | content1 | **content2** | content3 | content4 | content5 | content6 |
-    | content7 | content8 ![inlineImage](https://img.icons8.com/fluency/18/document.png) | `content9` | <custom-button action="detail">Open</custom-button> | content11 | content12 |
+    | content7 | content8 ![inlineImage](https://img.icons8.com/fluency/18/document.png) | `content9` | ![OPEN](badge://open) | content11 | content12 |
     | block image cell | ![table block image](https://gw.alipayobjects.com/zos/bmw-prod/4c49eb9a-88c1-4bd2-afa3-d3054331e983/kvgaht9k_w849_h375.png) | normal cell | **bold** | content | end |
 
     ---
